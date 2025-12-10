@@ -1,0 +1,319 @@
+
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MedTrack Pro - Comprehensive PMS (Frontend Only)</title>
+    <!-- Load Tailwind CSS via CDN (Essential for class-based styling) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Link to Custom Stylesheet -->
+    <link rel="stylesheet" href="pms.css">
+</head>
+<body class="min-h-screen flex antialiased">
+
+    <!-- Main Application Container -->
+    <div class="flex flex-1">
+        <!-- Sidebar Navigation (Hidden before login) -->
+        <nav id="sidebar" class="w-64 bg-white shadow-xl flex-col p-4 space-y-4 hidden">
+            <div class="text-3xl font-extrabold text-indigo-600 mb-6 border-b pb-4">
+                Med<span class="text-gray-800">Track</span> Pro
+            </div>
+            
+            <a href="#" onclick="window.switchView('patients')"
+               class="nav-item flex items-center p-3 rounded-xl transition-all duration-200 bg-indigo-100 text-indigo-700 font-semibold shadow-md hover:bg-indigo-200" data-view="patients">
+               <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H9a1 1 0 01-1-1v-1a4 4 0 014-4h.333M20 7v3m-2-3h-3"/></svg>
+               Patient Directory
+            </a>
+
+            <a href="#" onclick="window.switchView('appointments')"
+               class="nav-item flex items-center p-3 rounded-xl transition-all duration-200 text-gray-700 hover:bg-gray-100 hover:text-indigo-600" data-view="appointments">
+               <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+               Appointments
+            </a>
+            
+            <a href="#" onclick="window.switchView('doctors')"
+               class="nav-item flex items-center p-3 rounded-xl transition-all duration-200 text-gray-700 hover:bg-gray-100 hover:text-indigo-600" data-view="doctors">
+               <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+               Doctor Module
+            </a>
+            
+            <a href="#" onclick="window.switchView('records')"
+               class="nav-item flex items-center p-3 rounded-xl transition-all duration-200 text-gray-700 hover:bg-gray-100 hover:text-indigo-600" data-view="records">
+               <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"/></svg>
+               Medical Records
+            </a>
+            
+            <a href="#" onclick="window.switchView('billing')"
+               class="nav-item flex items-center p-3 rounded-xl transition-all duration-200 text-gray-700 hover:bg-gray-100 hover:text-indigo-600" data-view="billing">
+               <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m4 5h7m-7 0a2 2 0 01-2-2v-3a2 2 0 012-2h7a2 2 0 012 2v3a2 2 0 01-2 2h-7z"/></svg>
+               Billing & Payments
+            </a>
+
+            <div class="mt-auto pt-4 border-t border-gray-100">
+                 <button onclick="window.logout()" class="w-full flex items-center justify-center p-3 rounded-xl bg-red-500 text-white font-semibold shadow-lg hover:bg-red-600 transition duration-150">
+                    <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+                    Logout
+                </button>
+                <p id="user-id-display" class="text-xs text-gray-500 mt-3">User ID: DemoUser-001</p>
+                <p class="mt-1 text-xs text-gray-500">App ID: DemoApp-001</p>
+            </div>
+        </nav>
+
+        <!-- Main Content Area -->
+        <main class="flex-1 p-8 overflow-y-auto">
+            <div id="error-message" class="hidden bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded relative mb-4" role="alert"></div>
+            
+            <!-- Login View -->
+            <div id="view-login" class="view-content flex items-center justify-center min-h-[calc(100vh-64px)]">
+                <div class="bg-white p-10 rounded-xl shadow-2xl w-full max-w-md">
+                    <h1 class="text-3xl font-bold text-center text-indigo-700 mb-6">Welcome to MedTrack Pro</h1>
+                    <p class="text-center text-gray-600 mb-8">Please log in to access the Patient Management System.</p>
+                    <form id="login-form">
+                        <div class="mb-5">
+                            <label for="username" class="block text-sm font-medium text-gray-700 mb-1">Username</label>
+                            <input type="text" id="username" value="staff@medtrack.com" required class="w-full p-3 border border-gray-300 rounded-lg focus:ring-indigo-500 focus:border-indigo-500">
+                        </div>
+                        <div class="mb-6">
+                            <label for="password" class="block text-sm font-medium text-gray-700 mb-1">Password</label>
+                            <input type="password" id="password" value="secret" required class="w-full p-3 border border-gray-300 rounded-lg focus:ring-indigo-500 focus:border-indigo-500">
+                        </div>
+                        <button type="submit" class="w-full py-3 bg-indigo-600 text-white font-semibold rounded-xl shadow-lg hover:bg-indigo-700 transition duration-150">
+                            Log In (Demo Access)
+                        </button>
+                        <p class="text-center text-sm text-gray-500 mt-4">Note: This is a front-end demo. Login is simulated.</p>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Patient Directory View (Feature 1 & 7) -->
+            <div id="view-patients" class="view-content hidden">
+                <div class="flex justify-between items-center mb-6">
+                    <h1 class="text-3xl font-bold text-gray-800">Patient Directory</h1>
+                    <button onclick="window.switchView('add-patient', null)" class="bg-indigo-600 text-white px-5 py-2 rounded-xl shadow-lg hover:bg-indigo-700 transition duration-150 flex items-center">
+                        <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
+                        New Patient
+                    </button>
+                </div>
+                
+                <div class="mb-6">
+                    <input type="text" id="patient-search" onkeyup="window.filterPatients()"
+                           class="w-full p-3 border border-gray-300 rounded-xl focus:ring-indigo-500 focus:border-indigo-500 shadow-sm"
+                           placeholder="Search by Name, Age, Phone, or Unique ID (Feature 7)">
+                </div>
+
+                <div id="patient-list-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <!-- Patient Cards will be rendered here by JS -->
+                </div>
+                
+                <p id="no-patients-message" class="text-center text-gray-500 mt-10 hidden">No patients found. Click 'New Patient' to add one.</p>
+            </div>
+
+            <!-- Add/Edit Patient View (Feature 1) -->
+            <div id="view-add-patient" class="view-content hidden">
+                <h1 id="patient-form-title" class="text-3xl font-bold text-gray-800 mb-6">Add New Patient</h1>
+                <div class="bg-white p-8 rounded-xl shadow-2xl max-w-4xl mx-auto">
+                    <form id="patient-form">
+                        <input type="hidden" id="patient-id">
+                        
+                        <!-- Personal Details -->
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                            <div>
+                                <label for="name" class="block text-sm font-medium text-gray-700 mb-1">Full Name</label>
+                                <input type="text" id="name" required class="w-full p-3 border border-gray-300 rounded-lg focus:ring-indigo-500 focus:border-indigo-500">
+                            </div>
+                            <div>
+                                <label for="dob" class="block text-sm font-medium text-gray-700 mb-1">Date of Birth (Calculates Age)</label>
+                                <input type="date" id="dob" required class="w-full p-3 border border-gray-300 rounded-lg focus:ring-indigo-500 focus:border-indigo-500">
+                            </div>
+                             <div>
+                                <label for="gender" class="block text-sm font-medium text-gray-700 mb-1">Gender</label>
+                                <select id="gender" required class="w-full p-3 border border-gray-300 rounded-lg focus:ring-indigo-500 focus:border-indigo-500">
+                                    <option value="">Select Gender</option>
+                                    <option value="Male">Male</option>
+                                    <option value="Female">Female</option>
+                                    <option value="Other">Other</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Contact Details -->
+                         <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+                             <div>
+                                <label for="phone" class="block text-sm font-medium text-gray-700 mb-1">Phone Number</label>
+                                <input type="tel" id="phone" required class="w-full p-3 border border-gray-300 rounded-lg focus:ring-indigo-500 focus:border-indigo-500">
+                            </div>
+                            <div>
+                                <label for="email" class="block text-sm font-medium text-gray-700 mb-1">Email (Optional)</label>
+                                <input type="email" id="email" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-indigo-500 focus:border-indigo-500">
+                            </div>
+                            <div class="md:col-span-2">
+                                <label for="address" class="block text-sm font-medium text-gray-700 mb-1">Full Address</label>
+                                <input type="text" id="address" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-indigo-500 focus:border-indigo-500">
+                            </div>
+                        </div>
+
+
+                        <!-- Medical History -->
+                        <div class="mb-8">
+                            <label for="history" class="block text-sm font-medium text-gray-700 mb-1">Medical History / Unique Patient ID Notes</label>
+                            <textarea id="history" rows="5" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-indigo-500 focus:border-indigo-500" placeholder="e.g., Allergies, Chronic Conditions, Assigned Unique Patient ID (e.g., P00123)"></textarea>
+                        </div>
+
+                        <div class="flex justify-end space-x-4">
+                            <button type="button" onclick="window.switchView('patients')"
+                                    class="px-6 py-2 border border-gray-300 text-gray-700 rounded-xl shadow-sm hover:bg-gray-100 transition duration-150">
+                                Cancel
+                            </button>
+                            <button type="submit" id="save-button"
+                                    class="px-8 py-2 bg-green-600 text-white rounded-xl shadow-lg hover:bg-green-700 transition duration-150">
+                                Save Patient
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Appointments View (Feature 2 & 7) -->
+            <div id="view-appointments" class="view-content hidden">
+                <h1 class="text-3xl font-bold text-gray-800 mb-6">Appointment Scheduling & Calendar</h1>
+                <div class="bg-white p-8 rounded-xl shadow-2xl">
+                    <div class="flex justify-between items-center mb-6 border-b pb-4">
+                         <h2 class="text-xl font-semibold">Today's Schedule</h2>
+                         <button class="bg-indigo-500 text-white px-4 py-2 rounded-xl shadow-md hover:bg-indigo-600 transition duration-150">
+                            Book New Appointment
+                        </button>
+                    </div>
+
+                    <p class="text-gray-600 mb-4">
+                        This module manages **Booking, Rescheduling, Cancellation, and Doctor Availability** (Feature 2).
+                        *Note: Data displayed here is mock data for demonstration.*
+                    </p>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                         <!-- Appointment List (Mock Data) -->
+                        <div class="border border-gray-200 p-4 rounded-lg bg-gray-50">
+                            <h3 class="text-lg font-bold mb-3 text-indigo-700">Scheduled Appointments</h3>
+                            <ul class="space-y-3">
+                                <li class="p-3 bg-blue-50 rounded-lg border-l-4 border-blue-500 flex justify-between items-center text-sm">
+                                    <div><span class="font-medium">10:00 AM:</span> Alice Johnson (<span class="text-gray-500">Cardiology</span>)</div>
+                                    <span class="text-blue-700 font-semibold">Dr. Reed</span>
+                                </li>
+                                <li class="p-3 bg-green-50 rounded-lg border-l-4 border-green-500 flex justify-between items-center text-sm">
+                                    <div><span class="font-medium">11:30 AM:</span> David Lee (<span class="text-gray-500">Consultation</span>)</div>
+                                    <span class="text-green-700 font-semibold">Dr. Cole</span>
+                                </li>
+                                <li class="p-3 bg-yellow-50 rounded-lg border-l-4 border-yellow-500 flex justify-between items-center text-sm">
+                                    <div><span class="font-medium">2:00 PM:</span> Emma Wu (<span class="text-gray-500">Follow-up</span>)</div>
+                                    <span class="text-yellow-700 font-semibold">Dr. Chen</span>
+                                </li>
+                            </ul>
+                        </div>
+                         <!-- Availability Mock -->
+                        <div class="border border-gray-200 p-4 rounded-lg bg-gray-50">
+                            <h3 class="text-lg font-bold mb-3 text-indigo-700">Doctor Availability (Today)</h3>
+                            <ul class="space-y-2 text-sm">
+                                <li class="text-green-600">Dr. Reed: <span class="font-semibold">Available 3:00 PM - 5:00 PM</span></li>
+                                <li class="text-red-600">Dr. Cole: <span class="font-semibold">Fully Booked</span></li>
+                                <li class="text-yellow-600">Dr. Chen: <span class="font-semibold">On Call (Emergency Only)</span></li>
+                            </ul>
+                            <button class="w-full mt-4 bg-gray-200 text-gray-700 py-2 rounded-xl text-sm hover:bg-gray-300">View Full Calendar</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+             <!-- Doctor Module View (Feature 3) -->
+            <div id="view-doctors" class="view-content hidden">
+                <h1 class="text-3xl font-bold text-gray-800 mb-6">Doctor Module & Scheduling</h1>
+                <div class="bg-white p-8 rounded-xl shadow-2xl">
+                    <p class="text-gray-600 mb-4">
+                        This view is for **Doctor Profile, Daily Schedule, and adding Diagnosis/Notes** (Feature 3).
+                    </p>
+                    <div id="doctor-list-container" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <!-- Doctor Cards Rendered by JS -->
+                    </div>
+                </div>
+            </div>
+
+             <!-- Medical Records View (Feature 4) -->
+            <div id="view-records" class="view-content hidden">
+                <h1 class="text-3xl font-bold text-gray-800 mb-6">Patient Medical Records (EMR)</h1>
+                <div class="bg-white p-8 rounded-xl shadow-2xl">
+                    <p class="text-gray-600 mb-4">
+                        This module provides access to the full **Diagnosis History, Prescription History, Lab Results, and Treatment Plans** (Feature 4).
+                    </p>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div class="p-4 border rounded-lg bg-red-50 border-red-200">
+                            <h3 class="font-bold text-red-700">Recent Diagnosis</h3>
+                            <p class="text-sm text-gray-600">Viral Pharyngitis (10/12/2025)</p>
+                        </div>
+                        <div class="p-4 border rounded-lg bg-green-50 border-green-200">
+                             <h3 class="font-bold text-green-700">Prescription History (Feature 6)</h3>
+                            <p class="text-sm text-gray-600">Amoxicillin (500mg) - Prescribed by Dr. Reed</p>
+                        </div>
+                        <div class="p-4 border rounded-lg bg-yellow-50 border-yellow-200 col-span-2">
+                             <h3 class="font-bold text-yellow-700">Treatment Plan / Immunization</h3>
+                            <p class="text-sm text-gray-600">Flu shot due: 11/30/2025. Follow-up consultation in 2 weeks.</p>
+                        </div>
+                    </div>
+                    <button class="w-full mt-6 py-2 bg-indigo-100 text-indigo-700 rounded-xl hover:bg-indigo-200">View Full Patient Record History</button>
+                </div>
+            </div>
+
+            <!-- Billing & Payments View (Feature 5) -->
+            <div id="view-billing" class="view-content hidden">
+                <h1 class="text-3xl font-bold text-gray-800 mb-6">Billing & Payments</h1>
+                 <div class="bg-white p-8 rounded-xl shadow-2xl max-w-4xl mx-auto">
+                    <p class="text-gray-600 mb-4">
+                        This module handles **Generating Bills, adding Services (consultation, tests), Discounts/Taxes, and tracking Payment Status** (Feature 5).
+                    </p>
+                    <table class="min-w-full divide-y divide-gray-200">
+                        <thead class="bg-gray-50">
+                            <tr>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Patient</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Services</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Amount</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-gray-200">
+                            <tr>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">John Doe</td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">Consultation + X-Ray</td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">$150.00</td>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-red-100 text-red-800">Pending</span>
+                                </td>
+                            </tr>
+                             <tr>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">Sarah Connor</td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">Annual Check-up (Applied Discount)</td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">$85.00</td>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800">Paid</span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                     <button class="w-full mt-6 py-3 bg-indigo-600 text-white font-semibold rounded-xl hover:bg-indigo-700 transition">Generate New Bill</button>
+                 </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Custom Modal for Alerts/Confirmations -->
+    <div id="custom-modal" class="fixed inset-0 bg-gray-900 bg-opacity-50 z-50 flex items-center justify-center hidden">
+        <div class="bg-white p-6 rounded-xl shadow-2xl w-full max-w-sm m-4 transform transition-all">
+            <h3 id="modal-title" class="text-xl font-bold mb-3 text-gray-800">Alert</h3>
+            <p id="modal-message" class="text-gray-600 mb-5"></p>
+            <div id="modal-actions" class="flex justify-end space-x-3">
+                <button id="modal-cancel" class="px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-100 transition hidden">Cancel</button>
+                <button id="modal-confirm" class="px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition">OK</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Link to JavaScript Logic -->
+    <script src="pms.js"></script>
+</body>
+</html>
